@@ -73,7 +73,7 @@ def extract_metadata(file_path, config, base_path):
     """Extracts metadata for a file based on the provided configuration."""
     metadata = {}
     rules = config.get("metadata_rules", {})
-    
+
     # Default rule: use filename as topic
     if not rules:
         metadata['topic'] = os.path.splitext(os.path.basename(file_path))[0]
@@ -186,18 +186,18 @@ def build_index_for_kb(knowledge_id):
             for chunk in chunks:
                 if not chunk.strip():
                     continue
-                
+
                 # --- Final enhancement: Boost topic keywords ---
                 topic_str = metadata.get('topic', file)
                 # Clean up topic from 'category / topic' format
                 if '/' in topic_str:
                     topic_str = topic_str.split('/')[-1].strip()
-                
+
                 boosted_text = f"{topic_str} {topic_str} {topic_str}. "
 
                 metadata_str = ", ".join([f"{k}: {v}" for k, v in metadata.items() if v])
                 text_to_embed = f"{boosted_text}分类: {metadata.get('category', 'general')}, 主题: {metadata.get('topic', file)}. 内容: {chunk}"
-                
+
                 all_chunks_to_process.append({
                     "text": text_to_embed,
                     "original_content": chunk,
@@ -259,7 +259,7 @@ def build_index_for_kb(knowledge_id):
             )
             # Note: This assumes the order of vectors in FAISS matches the insertion order.
             # A more robust system might map FAISS index to chunk_id explicitly.
-        
+
         # Update file hashes
         for file_path in all_files_to_update_in_db:
             new_hash = get_file_hash(file_path)
@@ -267,7 +267,7 @@ def build_index_for_kb(knowledge_id):
                 "INSERT OR REPLACE INTO file_index (file_path, content_hash) VALUES (?, ?)",
                 (file_path, new_hash)
             )
-        
+
         conn.commit()
         print("Database updated successfully.")
 
